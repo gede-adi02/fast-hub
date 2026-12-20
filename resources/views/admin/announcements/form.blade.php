@@ -5,11 +5,13 @@
 @section('content')
     @php
         $attachmentHref = null;
+        $attachmentName = null;
         if ($announcement && filled($announcement->attachment_url)) {
             $url = trim($announcement->attachment_url);
+            $attachmentName = basename(parse_url($url, PHP_URL_PATH) ?: $url);
             $attachmentHref = (str_starts_with($url, 'http://') || str_starts_with($url, 'https://'))
                 ? $url
-                : asset('storage/' . ltrim($url, '/'));
+                : route('announcements.attachment', $announcement);
         }
     @endphp
 
@@ -86,7 +88,7 @@
                 <label for="attachment" class="block text-sm font-medium text-ink">Lampiran (opsional, PDF/DOC/DOCX/Gambar maks. 5 MB)</label>
                 @if ($attachmentHref)
                     <div class="flex flex-wrap items-center justify-between gap-3 rounded-md border border-line bg-canvas px-3.5 py-2.5 text-xs">
-                        <a href="{{ $attachmentHref }}" target="_blank" rel="noopener noreferrer" class="font-medium text-accent hover:underline">
+                        <a href="{{ $attachmentName }}" target="_blank" rel="noopener noreferrer" class="font-medium text-accent hover:underline">
                             {{ basename(parse_url($attachmentHref, PHP_URL_PATH) ?: $attachmentHref) }}
                         </a>
                         <label class="inline-flex items-center gap-2 text-muted">

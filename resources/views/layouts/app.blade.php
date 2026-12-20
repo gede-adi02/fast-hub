@@ -52,6 +52,10 @@
                        class="hidden sm:inline-flex items-center rounded-md border border-line bg-surface px-3.5 py-2 text-sm font-medium text-ink transition-colors hover:bg-subtle">
                         Dashboard
                     </a>
+                    <a href="{{ route('profile.edit') }}"
+                    class="hidden sm:inline-flex items-center rounded-md px-3 py-2 text-sm font-medium transition-colors {{ request()->routeIs('profile.*') ? 'bg-accent-soft text-accent' : 'text-muted hover:bg-subtle hover:text-ink' }}">
+                        Profil
+                    </a>
                     <form action="{{ route('logout') }}" method="POST" class="hidden sm:block">
                         @csrf
                         <button type="submit" class="inline-flex items-center rounded-md px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-subtle hover:text-ink">
@@ -99,6 +103,10 @@
                 @auth
                     <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('user.dashboard') }}" class="rounded-md px-3 py-2 text-ink hover:bg-subtle">
                         Dashboard ({{ auth()->user()->full_name }})
+                    </a>
+                    <a href="{{ route('profile.edit') }}"
+                    class="hidden sm:inline-flex items-center rounded-md px-3 py-2 text-sm font-medium transition-colors {{ request()->routeIs('profile.*') ? 'bg-accent-soft text-accent' : 'text-muted hover:bg-subtle hover:text-ink' }}">
+                        Profil
                     </a>
                     <form action="{{ route('logout') }}" method="POST">
                         @csrf

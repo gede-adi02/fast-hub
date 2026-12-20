@@ -70,7 +70,7 @@ class AnnouncementController extends Controller
         $attachmentPath = null;
 
         if ($request->hasFile('attachment')) {
-            $attachmentPath = $request->file('attachment')->store('announcements/attachments', 'public');
+            $attachmentPath = $request->file('attachment')->store('announcements/attachments', 'local');
         }
 
         try {
@@ -86,7 +86,7 @@ class AnnouncementController extends Controller
             ]);
         } catch (Throwable $e) {
             if ($attachmentPath) {
-                Storage::disk('public')->delete($attachmentPath);
+                Storage::disk('local')->delete($attachmentPath);
             }
 
             throw $e;
@@ -126,7 +126,7 @@ class AnnouncementController extends Controller
         ];
 
         if ($request->hasFile('attachment')) {
-            $newAttachmentPath = $request->file('attachment')->store('announcements/attachments', 'public');
+            $newAttachmentPath = $request->file('attachment')->store('announcements/attachments', 'local');
             $data['attachment_url'] = $newAttachmentPath;
             $shouldDeleteOld = true;
         } elseif ($request->boolean('remove_attachment')) {
@@ -138,14 +138,14 @@ class AnnouncementController extends Controller
             $announcement->update($data);
         } catch (Throwable $e) {
             if ($newAttachmentPath) {
-                Storage::disk('public')->delete($newAttachmentPath);
+                Storage::disk('local')->delete($newAttachmentPath);
             }
 
             throw $e;
         }
 
-        if ($shouldDeleteOld && $this->isLocalStoragePath($oldAttachmentPath)) {
-            Storage::disk('public')->delete($oldAttachmentPath);
+        if ($shouldDeleteOld) {
+            $this->deleteAttachmentFile($oldAttachmentPath);
         }
 
         return redirect()
@@ -191,6 +191,7 @@ class AnnouncementController extends Controller
     {
         $attachmentPath = $announcement->attachment_url;
         $announcement->delete();
+        $this->deleteAttachmentFile($attachmentPath);
 
         if ($this->isLocalStoragePath($attachmentPath)) {
             Storage::disk('public')->delete($attachmentPath);
@@ -208,5 +209,23 @@ class AnnouncementController extends Controller
         }
 
         return ! str_starts_with($path, 'http://') && ! str_starts_with($path, 'https://');
+    }
+
+    private function deleteAttachmentFile(?string $path): void
+    {
+        if (! $this->isLocalStoragePath($path)) {
+            return;
+        }
+
+        $normalized = ltrim($path, '/');
+
+        if (Storage::disk('local')->exists($normalized)) {
+            Storage::disk('local')->delete($normalized);
+        }
+
+        // Bersihkan sisa file lama bila sebelumnya tersimpan di disk public
+        if (Storage::disk('public')->exists($normalized)) {
+            Storage::disk('public')->delete($normalized);
+        }
     }
 }

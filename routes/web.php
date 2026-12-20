@@ -15,6 +15,8 @@ use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
 use App\Http\Controllers\Admin\AspirationController as AdminAspirationController;
 use App\Http\Controllers\Admin\EventController as AdminEventController;
+use App\Http\Controllers\AnnouncementAttachmentController;
+use App\Http\Controllers\ProfileController;
 
 // ---------- Publik (Pengunjung, User, Admin) ----------
 Route::get('/', [PublicController::class, 'home'])->name('home');
@@ -25,21 +27,29 @@ Route::get('/orkemas/{orkemas}', [PublicController::class, 'orkemasShow'])->name
 Route::get('/pengumuman', [PublicController::class, 'announcementsIndex'])->name('announcements.index');
 Route::get('/pengumuman/{announcement}', [PublicController::class, 'announcementsShow'])->name('announcements.show');
 
+Route::get('/pengumuman/{announcement}/lampiran', [AnnouncementAttachmentController::class, 'show'])->name('announcements.attachment');
+
 Route::get('/event', [PublicController::class, 'eventsIndex'])->name('events.index');
 Route::get('/event/{event}', [PublicController::class, 'eventsShow'])->name('events.show');
 
 // ---------- Guest Only (belum login) ----------
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login'])->name('login.attempt');
+    Route::post('/login', [AuthController::class, 'login'])
+        ->middleware('throttle:30,1')
+        ->name('login.attempt');
 
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register', [AuthController::class, 'register'])->name('register.store');
+    Route::post('/register', [AuthController::class, 'register'])
+        ->middleware('throttle:10,1')
+        ->name('register.store');
 });
 
 // ---------- Terautentikasi (User & Admin) ----------
-Route::middleware('auth')->group(function (): void {
-    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::middleware(['auth', 'active'])->group(function (): void {
+    Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profil', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profil/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
 });
 
 // ---------- Area User (Mahasiswa) ----------

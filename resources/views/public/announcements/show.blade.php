@@ -5,13 +5,13 @@
 @section('content')
     @php
         $attachmentHref = null;
+        $attachmentName = null;
         if (filled($announcement->attachment_url)) {
             $url = trim($announcement->attachment_url);
-            if (str_starts_with($url, 'http://') || str_starts_with($url, 'https://')) {
-                $attachmentHref = $url;
-            } else {
-                $attachmentHref = asset('storage/' . ltrim($url, '/'));
-            }
+            $attachmentName = basename(parse_url($url, PHP_URL_PATH) ?: $url);
+            $attachmentHref = (str_starts_with($url, 'http://') || str_starts_with($url, 'https://'))
+                ? $url
+                : route('announcements.attachment', $announcement);
         }
     @endphp
 
@@ -47,7 +47,7 @@
                     <div class="mt-8 flex items-center justify-between gap-4 rounded-md border border-line bg-surface p-4">
                         <div class="min-w-0">
                             <p class="text-sm font-semibold text-ink">Lampiran pengumuman</p>
-                            <p class="truncate text-xs text-muted">{{ basename(parse_url($attachmentHref, PHP_URL_PATH) ?: $attachmentHref) }}</p>
+                            <p class="truncate text-xs text-muted">{{ $attachmentName }}</p>
                         </div>
                         <a href="{{ $attachmentHref }}"
                            target="_blank"
