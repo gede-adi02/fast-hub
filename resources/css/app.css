@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+    --color-canvas: var(--fh-canvas);
+    --color-surface: var(--fh-surface);
+    --color-subtle: var(--fh-subtle);
+    --color-line: var(--fh-line);
+    --color-ink: var(--fh-ink);
+    --color-muted: var(--fh-muted);
+    --color-accent: var(--fh-accent);
+    --color-accent-hover: var(--fh-accent-hover);
+    --color-accent-soft: var(--fh-accent-soft);
+    --color-accent-ink: var(--fh-accent-ink);
+}
+
+:root {
+    color-scheme: light;
+    --fh-canvas: #f7f8fa;
+    --fh-surface: #ffffff;
+    --fh-subtle: #eef1f5;
+    --fh-line: #e2e6ec;
+    --fh-ink: #16202a;
+    --fh-muted: #536273;
+    --fh-accent: #1d4ed8;
+    --fh-accent-hover: #1e40af;
+    --fh-accent-soft: #eff4ff;
+    --fh-accent-ink: #ffffff;
+}
+
+.dark {
+    color-scheme: dark;
+    --fh-canvas: #0f1419;
+    --fh-surface: #171e26;
+    --fh-subtle: #1f2833;
+    --fh-line: #283442;
+    --fh-ink: #e6edf3;
+    --fh-muted: #93a3b5;
+    --fh-accent: #60a5fa;
+    --fh-accent-hover: #93c5fd;
+    --fh-accent-soft: #17253d;
+    --fh-accent-ink: #0f1419;
+}
+
+@layer base {
+    html {
+        font-family: var(--font-sans);
+        scroll-behavior: smooth;
+    }
+
+    body {
+        background-color: var(--fh-canvas);
+        color: var(--fh-ink);
+        -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--fh-accent);
+        outline-offset: 2px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
