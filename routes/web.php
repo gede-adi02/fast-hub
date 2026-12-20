@@ -46,6 +46,10 @@ Route::middleware('guest')->group(function (): void {
 });
 
 // ---------- Terautentikasi (User & Admin) ----------
+Route::middleware('auth')->group(function (): void {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+});
+
 Route::middleware(['auth', 'active'])->group(function (): void {
     Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profil', [ProfileController::class, 'update'])->name('profile.update');

@@ -88,8 +88,8 @@
                 <label for="attachment" class="block text-sm font-medium text-ink">Lampiran (opsional, PDF/DOC/DOCX/Gambar maks. 5 MB)</label>
                 @if ($attachmentHref)
                     <div class="flex flex-wrap items-center justify-between gap-3 rounded-md border border-line bg-canvas px-3.5 py-2.5 text-xs">
-                        <a href="{{ $attachmentName }}" target="_blank" rel="noopener noreferrer" class="font-medium text-accent hover:underline">
-                            {{ basename(parse_url($attachmentHref, PHP_URL_PATH) ?: $attachmentHref) }}
+                        <a href="{{ $attachmentHref }}" target="_blank" rel="noopener noreferrer" class="font-medium text-accent hover:underline">
+                            {{ $attachmentName }}
                         </a>
                         <label class="inline-flex items-center gap-2 text-muted">
                             <input type="checkbox" name="remove_attachment" value="1" class="rounded border-line text-accent focus:ring-accent">
