@@ -11,6 +11,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
@@ -22,21 +24,35 @@ class AuthController extends Controller
     public function login(LoginRequest $request): RedirectResponse
     {
         $validated = $request->validated();
+        $throttleKey = Str::transliterate(Str::lower($validated['email']) . '|' . $request->ip());
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+
+            return back()
+                ->withErrors(['email' => "Terlalu banyak percobaan login. Silakan coba lagi dalam {$seconds} detik."])
+                ->onlyInput('email');
+        }
 
         $user = User::where('email', $validated['email'])->first();
 
         if (! $user || ! Hash::check($validated['password'], $user->password_hash)) {
+            RateLimiter::hit($throttleKey, 60);
+
             return back()
                 ->withErrors(['email' => 'Email atau password tidak sesuai.'])
                 ->onlyInput('email');
         }
 
         if (! $user->isActive()) {
+            RateLimiter::hit($throttleKey, 60);
+
             return back()
                 ->withErrors(['email' => 'Akun Anda sedang nonaktif. Silakan hubungi Admin.'])
                 ->onlyInput('email');
         }
 
+        RateLimiter::clear($throttleKey);
         Auth::login($user);
         $request->session()->regenerate();
 

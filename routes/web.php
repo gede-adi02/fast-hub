@@ -12,6 +12,9 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\OrkemasController as AdminOrkemasController;
 use App\Http\Controllers\Admin\OrkemasMemberController as AdminOrkemasMemberController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
+use App\Http\Controllers\Admin\AspirationController as AdminAspirationController;
+use App\Http\Controllers\Admin\EventController as AdminEventController;
 
 // ---------- Publik (Pengunjung, User, Admin) ----------
 Route::get('/', [PublicController::class, 'home'])->name('home');
@@ -83,6 +86,44 @@ Route::middleware(['auth', 'active', 'role:ADMIN'])
             ->except(['show'])
             ->parameters(['kategori' => 'category'])
             ->names('categories');
+
+        // UC16: Kelola Pengumuman
+        Route::resource('pengumuman', AdminAnnouncementController::class)
+            ->except(['show'])
+            ->parameters(['pengumuman' => 'announcement'])
+            ->names('announcements');
+        Route::patch('/pengumuman/{announcement}/publikasikan', [AdminAnnouncementController::class, 'publish'])
+            ->name('announcements.publish');
+        Route::patch('/pengumuman/{announcement}/arsipkan', [AdminAnnouncementController::class, 'archive'])
+            ->name('announcements.archive');
+
+        // UC17: Kelola Event
+        Route::resource('event', AdminEventController::class)
+            ->except(['show'])
+            ->parameters(['event' => 'event'])
+            ->names('events');
+        Route::patch('/event/{event}/tutup', [AdminEventController::class, 'close'])
+            ->name('events.close');
+        Route::patch('/event/{event}/buka', [AdminEventController::class, 'reopen'])
+            ->name('events.reopen');
+
+        // UC18: Verifikasi Pendaftar Event (scoped agar {registration} selalu milik {event})
+        Route::scopeBindings()->group(function (): void {
+            Route::get('/event/{event}/pendaftar', [AdminEventController::class, 'registrations'])
+                ->name('events.registrations');
+            Route::patch('/event/{event}/pendaftar/{registration}/setujui', [AdminEventController::class, 'approveRegistration'])
+                ->name('events.registrations.approve');
+            Route::patch('/event/{event}/pendaftar/{registration}/tolak', [AdminEventController::class, 'rejectRegistration'])
+                ->name('events.registrations.reject');
+        });
+
+        // UC19: Tinjau dan Tanggapi Aspirasi
+        Route::get('/aspirasi', [AdminAspirationController::class, 'index'])
+            ->name('aspirations.index');
+        Route::get('/aspirasi/{aspiration}', [AdminAspirationController::class, 'show'])
+            ->name('aspirations.show');
+        Route::patch('/aspirasi/{aspiration}/tanggapi', [AdminAspirationController::class, 'respond'])
+            ->name('aspirations.respond');
 
         // UC20: Kelola Akun User
         Route::resource('user', AdminUserController::class)

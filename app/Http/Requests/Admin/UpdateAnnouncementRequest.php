@@ -1,0 +1,53 @@
+<?php
+
+namespace App\Http\Requests\Admin;
+
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class UpdateAnnouncementRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return (bool) $this->user()?->isAdmin();
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $orkemasId = is_string($this->orkemas_id) ? trim($this->orkemas_id) : $this->orkemas_id;
+
+        $this->merge([
+            'orkemas_id' => ($orkemasId === '' || $orkemasId === null) ? null : $orkemasId,
+            'title' => is_string($this->title) ? trim($this->title) : $this->title,
+            'content' => is_string($this->content) ? trim($this->content) : $this->content,
+        ]);
+    }
+
+    public function rules(): array
+    {
+        return [
+            'title' => ['required', 'string', 'max:200'],
+            'content' => ['required', 'string', 'max:20000'],
+            'category_id' => ['required', 'integer', 'exists:categories,id'],
+            'orkemas_id' => ['nullable', 'integer', Rule::exists('orkemas', 'id')],
+            'attachment' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png,webp', 'max:5120'],
+            'remove_attachment' => ['nullable', 'boolean'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'title.required' => 'Judul pengumuman wajib diisi.',
+            'title.max' => 'Judul maksimal 200 karakter.',
+            'content.required' => 'Isi pengumuman wajib diisi.',
+            'content.max' => 'Isi pengumuman maksimal 20.000 karakter.',
+            'category_id.required' => 'Kategori wajib dipilih.',
+            'category_id.exists' => 'Kategori yang dipilih tidak ditemukan.',
+            'orkemas_id.exists' => 'Orkemas yang dipilih tidak ditemukan.',
+            'attachment.file' => 'Lampiran harus berupa file yang valid.',
+            'attachment.mimes' => 'Format lampiran harus PDF, DOC, DOCX, JPG, JPEG, PNG, atau WebP.',
+            'attachment.max' => 'Ukuran file lampiran maksimal 5 MB.',
+        ];
+    }
+}
