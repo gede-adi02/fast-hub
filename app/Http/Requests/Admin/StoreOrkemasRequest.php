@@ -2,28 +2,57 @@
 
 namespace App\Http\Requests\Admin;
 
-use Illuminate\Contracts\Validation\ValidationRule;
+use App\Enums\OrkemasType;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreOrkemasRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
-        return false;
+        return (bool) $this->user()?->isAdmin();
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
-     */
+    protected function prepareForValidation(): void
+    {
+        $description = is_string($this->description) ? trim($this->description) : $this->description;
+        $contactEmail = is_string($this->contact_email) ? strtolower(trim($this->contact_email)) : $this->contact_email;
+
+        $this->merge([
+            'name' => is_string($this->name) ? trim($this->name) : $this->name,
+            'abbreviation' => is_string($this->abbreviation) ? trim($this->abbreviation) : $this->abbreviation,
+            'description' => ($description === '' || $description === null) ? null : $description,
+            'contact_email' => ($contactEmail === '' || $contactEmail === null) ? null : $contactEmail,
+        ]);
+    }
+
     public function rules(): array
     {
         return [
-            //
+            'name' => ['required', 'string', 'max:100'],
+            'abbreviation' => ['required', 'string', 'max:20', 'unique:orkemas,abbreviation'],
+            'type' => ['required', Rule::enum(OrkemasType::class)],
+            'description' => ['nullable', 'string', 'max:5000'],
+            'contact_email' => ['nullable', 'string', 'email', 'max:100'],
+            'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'is_active' => ['required', 'boolean'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'name.required' => 'Nama Orkemas wajib diisi.',
+            'name.max' => 'Nama Orkemas maksimal 100 karakter.',
+            'abbreviation.required' => 'Singkatan wajib diisi.',
+            'abbreviation.max' => 'Singkatan maksimal 20 karakter.',
+            'abbreviation.unique' => 'Singkatan sudah digunakan Orkemas lain.',
+            'type.required' => 'Jenis Orkemas wajib dipilih.',
+            'contact_email.email' => 'Format email kontak tidak valid.',
+            'contact_email.max' => 'Email kontak maksimal 100 karakter.',
+            'logo.image' => 'File logo harus berupa gambar.',
+            'logo.mimes' => 'Format logo harus JPG, JPEG, PNG, atau WebP.',
+            'logo.max' => 'Ukuran file logo maksimal 2 MB.',
         ];
     }
 }

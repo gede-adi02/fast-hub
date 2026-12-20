@@ -6,6 +6,12 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\User\AspirationController as UserAspirationController;
 use App\Http\Controllers\User\DashboardController as UserDashboardController;
 use App\Http\Controllers\User\EventRegistrationController as UserEventRegistrationController;
+use App\Http\Controllers\Admin\AdminAccountController;
+use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\OrkemasController as AdminOrkemasController;
+use App\Http\Controllers\Admin\OrkemasMemberController as AdminOrkemasMemberController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 
 // ---------- Publik (Pengunjung, User, Admin) ----------
 Route::get('/', [PublicController::class, 'home'])->name('home');
@@ -53,6 +59,40 @@ Route::middleware(['auth', 'active', 'role:ADMIN'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function (): void {
-        Route::get('/dashboard', fn () => 'Dashboard Admin - ' . auth()->user()->full_name)
-            ->name('dashboard');
+        Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+
+        // UC13: Kelola Orkemas
+        Route::resource('orkemas', AdminOrkemasController::class)
+            ->parameters(['orkemas' => 'orkemas'])
+            ->names('orkemas');
+
+        // UC14: Kelola Anggota Orkemas (scoped agar {member} selalu milik {orkemas})
+        Route::scopeBindings()->group(function (): void {
+            Route::post('/orkemas/{orkemas}/anggota', [AdminOrkemasMemberController::class, 'store'])
+                ->name('orkemas.members.store');
+            Route::get('/orkemas/{orkemas}/anggota/{member}/edit', [AdminOrkemasMemberController::class, 'edit'])
+                ->name('orkemas.members.edit');
+            Route::put('/orkemas/{orkemas}/anggota/{member}', [AdminOrkemasMemberController::class, 'update'])
+                ->name('orkemas.members.update');
+            Route::delete('/orkemas/{orkemas}/anggota/{member}', [AdminOrkemasMemberController::class, 'destroy'])
+                ->name('orkemas.members.destroy');
+        });
+
+        // UC15: Kelola Kategori
+        Route::resource('kategori', AdminCategoryController::class)
+            ->except(['show'])
+            ->parameters(['kategori' => 'category'])
+            ->names('categories');
+
+        // UC20: Kelola Akun User
+        Route::resource('user', AdminUserController::class)
+            ->except(['show'])
+            ->parameters(['user' => 'user'])
+            ->names('users');
+
+        // UC21: Kelola Akun Admin
+        Route::resource('admin-akun', AdminAccountController::class)
+            ->except(['show'])
+            ->parameters(['admin-akun' => 'admin'])
+            ->names('admins');
     });
