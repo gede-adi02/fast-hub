@@ -193,10 +193,6 @@ class AnnouncementController extends Controller
         $announcement->delete();
         $this->deleteAttachmentFile($attachmentPath);
 
-        if ($this->isLocalStoragePath($attachmentPath)) {
-            Storage::disk('public')->delete($attachmentPath);
-        }
-
         return redirect()
             ->route('admin.announcements.index')
             ->with('success', 'Pengumuman berhasil dihapus.');

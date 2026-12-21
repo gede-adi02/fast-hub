@@ -53,6 +53,7 @@ class StoreOrkemasRequest extends FormRequest
             'logo.image' => 'File logo harus berupa gambar.',
             'logo.mimes' => 'Format logo harus JPG, JPEG, PNG, atau WebP.',
             'logo.max' => 'Ukuran file logo maksimal 2 MB.',
+            'logo.uploaded' => 'Logo gagal diunggah. Ukuran file kemungkinan melebihi batas server. Gunakan file maksimal 2 MB atau naikkan upload_max_filesize di php.ini.',
         ];
     }
 }

@@ -48,6 +48,7 @@ class UpdateAnnouncementRequest extends FormRequest
             'attachment.file' => 'Lampiran harus berupa file yang valid.',
             'attachment.mimes' => 'Format lampiran harus PDF, DOC, DOCX, JPG, JPEG, PNG, atau WebP.',
             'attachment.max' => 'Ukuran file lampiran maksimal 5 MB.',
+            'attachment.uploaded' => 'Lampiran gagal diunggah. Ukuran file kemungkinan melebihi batas server. Gunakan file maksimal 5 MB atau naikkan upload_max_filesize di php.ini.',
         ];
     }
 }

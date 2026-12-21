@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\MemberStatus;
 use App\Enums\OrkemasType;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -34,6 +35,39 @@ class Orkemas extends Model
             'type' => OrkemasType::class,
             'is_active' => 'boolean',
         ];
+    }
+
+    // ---------- Accessor ----------
+
+    /**
+     * URL logo yang aman ditampilkan, atau null bila logo tidak tersedia.
+     *
+     * Logo lokal hanya dikembalikan bila berkas benar-benar dapat diakses lewat
+     * public/storage. Jika `php artisan storage:link` belum dijalankan atau
+     * berkasnya hilang, hasilnya null sehingga tampilan memakai placeholder
+     * inisial dan tidak menampilkan gambar rusak.
+     */
+    protected function logoSrc(): Attribute
+    {
+        return Attribute::get(function (): ?string {
+            $path = $this->logo_url;
+
+            if (blank($path)) {
+                return null;
+            }
+
+            if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+                return $path;
+            }
+
+            $path = ltrim($path, '/');
+
+            if (str_contains($path, '..') || ! file_exists(public_path('storage/'.$path))) {
+                return null;
+            }
+
+            return asset('storage/'.$path);
+        });
     }
 
     // ---------- Scopes ----------

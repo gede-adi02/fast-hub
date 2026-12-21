@@ -10,9 +10,11 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\View\View;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
+use Illuminate\View\View;
+use Throwable;
 
 class AuthController extends Controller
 {
@@ -24,7 +26,7 @@ class AuthController extends Controller
     public function login(LoginRequest $request): RedirectResponse
     {
         $validated = $request->validated();
-        $throttleKey = Str::transliterate(Str::lower($validated['email']) . '|' . $request->ip());
+        $throttleKey = Str::transliterate(Str::lower($validated['email']).'|'.$request->ip());
 
         if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
             $seconds = RateLimiter::availableIn($throttleKey);
@@ -56,9 +58,54 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return $user->isAdmin()
-            ? redirect()->route('admin.dashboard')
-            : redirect()->route('user.dashboard');
+        $default = $user->isAdmin()
+            ? route('admin.dashboard')
+            : route('user.dashboard');
+
+        return redirect()->to($this->intendedUrlFor($request, $user, $default));
+    }
+
+    /**
+     * Halaman yang dituju sebelum login (disimpan otomatis oleh Laravel), atau dashboard
+     * bila tidak ada. URL tujuan diabaikan jika bukan halaman internal, merupakan halaman
+     * login/registrasi/logout, atau menuntut role yang berbeda dengan akun yang masuk
+     * (supaya User tidak berakhir di halaman Admin dan mendapat 403, atau sebaliknya).
+     */
+    private function intendedUrlFor(Request $request, User $user, string $default): string
+    {
+        $intended = $request->session()->pull('url.intended');
+
+        if (! is_string($intended) || $intended === '') {
+            return $default;
+        }
+
+        $base = url('/');
+
+        if ($intended !== $base && ! str_starts_with($intended, $base.'/')) {
+            return $default;
+        }
+
+        try {
+            $route = Route::getRoutes()->match(Request::create($intended, 'GET'));
+        } catch (Throwable) {
+            return $default;
+        }
+
+        if (in_array($route->getName(), ['login', 'login.attempt', 'register', 'register.store', 'logout'], true)) {
+            return $default;
+        }
+
+        foreach ($route->gatherMiddleware() as $middleware) {
+            if (is_string($middleware) && str_starts_with($middleware, 'role:')) {
+                $allowedRoles = explode(',', substr($middleware, 5));
+
+                if (! in_array($user->role->value, $allowedRoles, true)) {
+                    return $default;
+                }
+            }
+        }
+
+        return $intended;
     }
 
     public function showRegister(): View
