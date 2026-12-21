@@ -58,7 +58,7 @@
                                     <p class="text-xs tabular-nums text-muted">
                                         {{ $registration->event->orkemas?->abbreviation ?? 'Fakultas' }}
                                         <span class="mx-1.5">|</span>
-                                        {{ $registration->event->event_date->translatedFormat('d M Y, H:i') }}
+                                        {{ $registration->event->event_date->translatedFormat('d M Y, H:i') }} WITA
                                     </p>
                                 </div>
                                 <div class="shrink-0">

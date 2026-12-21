@@ -32,6 +32,7 @@
             <h1 class="text-2xl font-bold tracking-tight text-ink">@yield('heading')</h1>
             <p class="text-sm leading-relaxed text-muted">@yield('message')</p>
             <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                @yield('extra_action')
                 <a href="{{ url('/') }}" class="rounded-md bg-accent px-4 py-2 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover">
                     Kembali ke beranda
                 </a>

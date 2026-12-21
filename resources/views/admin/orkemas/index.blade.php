@@ -67,12 +67,7 @@
                     <tbody class="divide-y divide-line">
                         @foreach ($orkemasList as $org)
                             @php
-                                $logoSrc = null;
-                                if (filled($org->logo_url) && (str_starts_with($org->logo_url, 'http://') || str_starts_with($org->logo_url, 'https://'))) {
-                                    $logoSrc = $org->logo_url;
-                                } elseif (filled($org->logo_url)) {
-                                    $logoSrc = asset('storage/' . ltrim($org->logo_url, '/'));
-                                }
+                                $logoSrc = $org->logo_src;
                             @endphp
                             <tr>
                                 <td class="px-4 py-3.5">

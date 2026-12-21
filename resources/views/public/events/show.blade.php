@@ -51,7 +51,7 @@
                             <dt class="text-xs font-medium text-muted">Waktu pelaksanaan</dt>
                             <dd class="mt-0.5 font-medium tabular-nums text-ink">
                                 {{ $event->event_date->translatedFormat('l, d F Y') }}
-                                <span class="block text-muted font-normal">{{ $event->event_date->format('H:i') }}</span>
+                                <span class="block text-muted font-normal">{{ $event->event_date->format('H:i') }} WITA</span>
                             </dd>
                         </div>
                         <div>

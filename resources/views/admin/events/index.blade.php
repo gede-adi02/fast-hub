@@ -76,7 +76,7 @@
                                 </td>
                                 <td class="hidden px-4 py-3.5 align-top text-xs tabular-nums text-muted md:table-cell">
                                     <span class="block text-ink">{{ $event->event_date->translatedFormat('d M Y') }}</span>
-                                    <span class="block">{{ $event->event_date->format('H:i') }}</span>
+                                    <span class="block">{{ $event->event_date->format('H:i') }} WITA</span>
                                 </td>
                                 <td class="px-4 py-3.5 align-top text-xs tabular-nums">
                                     <span class="font-medium text-ink">{{ $confirmed }} / {{ $event->quota }}</span>

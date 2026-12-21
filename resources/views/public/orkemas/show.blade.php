@@ -4,12 +4,7 @@
 
 @section('content')
     @php
-        $logoSrc = null;
-        if (filled($orkemas->logo_url) && (str_starts_with($orkemas->logo_url, 'http://') || str_starts_with($orkemas->logo_url, 'https://'))) {
-            $logoSrc = $orkemas->logo_url;
-        } elseif (filled($orkemas->logo_url)) {
-            $logoSrc = asset('storage/' . ltrim($orkemas->logo_url, '/'));
-        }
+        $logoSrc = $orkemas->logo_src;
     @endphp
 
     <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
@@ -132,7 +127,7 @@
                                     <a href="{{ route('events.show', $event) }}" class="group block space-y-1">
                                         <p class="text-sm font-medium text-ink group-hover:text-accent">{{ $event->title }}</p>
                                         <p class="text-xs tabular-nums text-muted">
-                                            {{ $event->event_date->translatedFormat('d M Y, H:i') }} — sisa {{ $event->available_seats }} kursi
+                                            {{ $event->event_date->translatedFormat('d M Y, H:i') }} WITA — sisa {{ $event->available_seats }} kursi
                                         </p>
                                     </a>
                                 </li>

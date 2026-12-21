@@ -72,11 +72,11 @@
                                     </a>
                                     <p class="mt-0.5 text-xs text-muted">{{ $event->orkemas?->abbreviation ?? 'Fakultas' }}</p>
                                     <p class="mt-1 text-xs tabular-nums text-muted md:hidden">
-                                        {{ $event->event_date->translatedFormat('d M Y, H:i') }}
+                                        {{ $event->event_date->translatedFormat('d M Y, H:i') }} WITA
                                     </p>
                                 </td>
                                 <td class="hidden px-4 py-4 align-top text-xs tabular-nums text-muted md:table-cell">
-                                    <span class="block text-ink">{{ $event->event_date->translatedFormat('d M Y, H:i') }}</span>
+                                    <span class="block text-ink">{{ $event->event_date->translatedFormat('d M Y, H:i') }} WITA</span>
                                     <span class="mt-0.5 block">{{ $event->location }}</span>
                                 </td>
                                 <td class="hidden px-4 py-4 align-top text-xs tabular-nums text-muted lg:table-cell">

@@ -15,6 +15,12 @@
             </div>
         @endif
 
+        @if (session('error'))
+            <div role="alert" class="rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-200">
+                {{ session('error') }}
+            </div>
+        @endif
+
         <form action="{{ route('login.attempt') }}" method="POST" class="space-y-5 rounded-lg border border-line bg-surface p-6 sm:p-8">
             @csrf
 

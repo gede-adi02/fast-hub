@@ -27,7 +27,7 @@
                 <p class="text-sm tabular-nums text-muted">
                     {{ $event->orkemas?->abbreviation ?? 'Fakultas' }}
                     <span class="mx-1.5">|</span>
-                    {{ $event->event_date->translatedFormat('d F Y, H:i') }}
+                    {{ $event->event_date->translatedFormat('d F Y, H:i') }} WITA
                     <span class="mx-1.5">|</span>
                     {{ $event->location }}
                 </p>

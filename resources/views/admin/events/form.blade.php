@@ -41,7 +41,7 @@
                 </div>
 
                 <div class="space-y-1.5">
-                    <label for="event_date" class="block text-sm font-medium text-ink">Tanggal dan waktu</label>
+                    <label for="event_date" class="block text-sm font-medium text-ink">Tanggal dan waktu (WITA)</label>
                     <input id="event_date" name="event_date" type="datetime-local" required
                            value="{{ old('event_date', $event?->event_date?->format('Y-m-d\TH:i')) }}"
                            class="block w-full rounded-md border border-line bg-canvas px-3.5 py-2.5 text-sm tabular-nums text-ink focus:border-accent focus:outline-none">

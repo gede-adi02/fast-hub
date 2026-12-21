@@ -4,12 +4,7 @@
 
 @section('content')
     @php
-        $logoSrc = null;
-        if ($orkemas && filled($orkemas->logo_url)) {
-            $logoSrc = (str_starts_with($orkemas->logo_url, 'http://') || str_starts_with($orkemas->logo_url, 'https://'))
-                ? $orkemas->logo_url
-                : asset('storage/' . ltrim($orkemas->logo_url, '/'));
-        }
+        $logoSrc = $orkemas?->logo_src;
     @endphp
 
     <div class="mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:px-8">

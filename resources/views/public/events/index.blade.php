@@ -63,7 +63,7 @@
                             </h2>
 
                             <div class="mt-3 space-y-1 text-xs text-muted">
-                                <p class="tabular-nums">{{ $event->event_date->translatedFormat('d F Y, H:i') }}</p>
+                                <p class="tabular-nums">{{ $event->event_date->translatedFormat('d F Y, H:i') }} WITA</p>
                                 <p>{{ $event->location }}</p>
                             </div>
                         </div>

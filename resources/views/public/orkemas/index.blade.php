@@ -56,12 +56,7 @@
             <div class="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 @foreach ($orkemasList as $org)
                     @php
-                        $logoSrc = null;
-                        if (filled($org->logo_url) && (str_starts_with($org->logo_url, 'http://') || str_starts_with($org->logo_url, 'https://'))) {
-                            $logoSrc = $org->logo_url;
-                        } elseif (filled($org->logo_url)) {
-                            $logoSrc = asset('storage/' . ltrim($org->logo_url, '/'));
-                        }
+                        $logoSrc = $org->logo_src;
                     @endphp
                     <a href="{{ route('orkemas.show', $org) }}"
                        class="group flex flex-col justify-between rounded-md border border-line bg-surface p-5 transition-colors hover:border-accent/50">
